@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ฟ้อนลายมือ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>ฟ้อนลายมือ</h1>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="write" aria-selected="true">เขียน</button>
+    <button role="tab" data-tab="preview">พิมพ์</button>
+    <button role="tab" data-tab="font">ตั้งค่า</button>
+  </nav>
+  <span id="sync" class="sync">กำลังโหลด…</span>
+</header>
+
+<main>
+  <!-- WRITE -->
+  <section id="tab-write" class="tab on">
+    <div class="pad">
+      <div class="padhead">
+        <span id="bigchar" class="bigchar">ก</span>
+        <div>
+          <div id="count" class="count">เขียนแล้ว 0/3</div>
+          <p id="hint" class="hint"></p>
+        </div>
+      </div>
+      <div class="boardsize">
+        <label>ขนาดกรอบ <input id="bh" type="range" min="220" max="900" step="10" value="440"></label>
+        <label>ความกว้าง <input id="bw" type="range" min="800" max="1600" step="50" value="1000"></label>
+      </div>
+      <div id="board" class="board">
+        <canvas id="guides"></canvas>
+        <canvas id="ink"></canvas>
+      </div>
+      <div class="tools">
+        <button id="clear" class="ghost">ล้าง</button>
+        <button id="undo" class="ghost">ย้อนเส้น</button>
+        <span class="grow"></span>
+        <button id="next" class="ghost">ตัวถัดไป</button>
+        <button id="save" class="primary">บันทึก</button>
+      </div>
+      <div class="savedlabel">ที่เขียนไว้ของตัวนี้ (แตะ × เพื่อลบ)</div>
+      <div id="thumbs" class="thumbs"></div>
+    </div>
+    <aside class="chars">
+      <div class="summary">
+        <div id="total" class="total">เขียนครบ 0 จาก 0 ตัว</div>
+        <div class="meter"><div id="meter"></div></div>
+        <p class="hint">ยิ่งเขียนหลายครั้ง ตัวที่ซ้ำกันในข้อความจะยิ่งดูไม่เหมือนกัน ตัวที่ยังไม่เขียนจะแสดงเป็นตัวพิมพ์ปกติ</p>
+      </div>
+      <div id="groups"></div>
+    </aside>
+  </section>
+
+  <!-- PREVIEW -->
+  <section id="tab-preview" class="tab">
+    <label class="fieldlabel" for="ptext">พิมพ์ข้อความ</label>
+    <textarea id="ptext" class="typing" spellcheck="false" maxlength="20000">สวัสดีครับ นี่คือลายมือของฉันเอง
+กินข้าวหรือยัง น้ำป่าไหลหลาก ปี่กลองดังก้อง
+Hello! This is my handwriting.
+aaaa กกกก</textarea>
+    <p id="missing" class="warn"></p>
+    <div class="previewbar">
+      <label class="size">ขนาด <input id="psize" type="range" min="18" max="96" value="44"></label>
+      <span class="grow"></span>
+      <button id="dlpng" class="primary">บันทึกเป็นรูป (.png)</button>
+      <button id="dlpdf" class="ghost">บันทึกเป็น PDF</button>
+      <label class="size"><input id="clearbg" type="checkbox"> รูปพื้นหลังโปร่งใส</label>
+    </div>
+    <p id="dlstatus" class="hint" role="status"></p>
+    <div class="sheet"><canvas id="sheet" role="img" aria-label="ข้อความด้วยลายมือของคุณ"></canvas></div>
+  </section>
+
+  <!-- FONT -->
+  <section id="tab-font" class="tab">
+    <div class="form">
+      <h2>รูปแบบ</h2>
+      <label class="row">เขียนตัวละ
+        <select id="perchar"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select> ครั้ง</label>
+      <label class="row col">ความหนาเส้น <b id="thickv">1.0 เท่า</b><input id="thick" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+      <label class="row col">ระยะห่างตัวอักษร <b id="spacev">0</b><input id="space" type="range" min="-80" max="150" step="10" value="0"></label>
+      <label class="row col">ขนาดปากกาตอนเขียน <b id="penv">45</b><input id="pen" type="range" min="20" max="90" step="5" value="45"></label>
+      <label class="row"><input id="finger" type="checkbox" checked> เขียนด้วยนิ้วได้ (ปิดไว้ถ้าใช้ Apple Pencil อย่างเดียว จะได้ไม่มีรอยฝ่ามือ)</label>
+      <label class="row"><input id="auto" type="checkbox" checked> ไปตัวถัดไปเองเมื่อเขียนครบ</label>
+
+      <div id="filebox" hidden>
+        <h2>ไฟล์ฟอนต์ของคุณ</h2>
+        <div id="fontnew">
+          <p>คีย์ของคุณทำไฟล์ฟอนต์ได้ 1 ครั้ง ทำแล้วแก้ลายมือในไฟล์ไม่ได้ เขียนให้ครบและลองพิมพ์ดูก่อน</p>
+          <label class="fieldlabel" for="fname">ชื่อฟอนต์</label>
+          <input id="fname" type="text" maxlength="40">
+          <p class="hint">ตอนทำไฟล์ ลายมือจะถูกส่งไปสร้างที่เซิร์ฟเวอร์ และในไฟล์จะมีชื่อของคุณติดอยู่</p>
+          <button id="mkfont" class="primary">ทำไฟล์ฟอนต์</button>
+          <div id="mkask" class="ask" hidden><span id="mkwarn"></span>
+            <button id="mk-yes" class="primary">ทำเลย</button> <button id="mk-no" class="ghost">ยังก่อน</button></div>
+        </div>
+        <div id="fontready" hidden>
+          <p id="fontinfo"></p>
+          <div class="btnrow">
+            <a class="btn primary" href="/api/font.ttf" download>ดาวน์โหลดไฟล์ฟอนต์ (.ttf)</a>
+            <a class="btn ghost" href="/api/font.mobileconfig">ติดตั้งลง iPhone / iPad</a>
+          </div>
+          <ol class="steps">
+            <li><b>iPhone / iPad:</b> กดปุ่มติดตั้ง แล้วกด อนุญาต จากนั้นไปที่ การตั้งค่า &gt; ทั่วไป &gt; VPN และการจัดการอุปกรณ์ &gt; แตะโปรไฟล์ &gt; ติดตั้ง (ต้องติดตั้งภายใน 8 นาที)</li>
+            <li><b>คอมพิวเตอร์:</b> ดาวน์โหลด .ttf แล้วดับเบิลคลิกเพื่อติดตั้ง</li>
+          </ol>
+        </div>
+        <p id="fontstatus" class="hint" role="status"></p>
+      </div>
+
+      <h2>ข้อมูล</h2>
+      <p id="storeinfo" class="hint"></p>
+      <div class="btnrow">
+        <button id="backup" class="ghost">สำรองลายมือ (.json)</button>
+        <label class="filebtn">นำเข้าลายมือจากไฟล์สำรอง<input id="restore" type="file" accept=".json,application/json"></label>
+      </div>
+      <p class="hint">ไฟล์สำรองใช้ย้ายลายมือไปเครื่องอื่น หรือไปเปิดในเว็บอีกที่ได้</p>
+      <p id="backupstatus" class="hint" role="status"></p>
+      <button id="erase" class="danger">ลบลายมือทั้งหมด</button>
+      <div id="eraseask" class="ask" hidden>ลบลายมือทุกตัวจริงไหม กู้คืนไม่ได้
+        <button id="erase-yes" class="danger">ลบทั้งหมด</button> <button id="erase-no" class="ghost">ยกเลิก</button></div>
+    </div>
+  </section>
+</main>
+
+<script src="/app/catalog.js"></script>
+<script src="/app/ink.js"></script>
+<script src="/app/app.js"></script>
+</body>
+</html>

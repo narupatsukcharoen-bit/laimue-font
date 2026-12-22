@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<title>ฟ้อนลายมือ</title>
+</head>
+<body>
+<main class="gate">
+  <h1>ฟ้อนลายมือ</h1>
+
+  <div id="inapp" class="note" hidden>
+    <b>เปิดใน Safari หรือ Chrome ก่อน</b>
+    <p>ตอนนี้เปิดอยู่ในแอปแชต ถ้าใส่คีย์ตรงนี้ คีย์จะล็อกกับแอปนี้และเปิดในเบราว์เซอร์ไม่ได้ กดเมนูของแอปแล้วเลือก เปิดในเบราว์เซอร์</p>
+  </div>
+
+  <section id="s-form" hidden>
+    <h2>แนะนำตัวก่อนเข้าใช้</h2>
+    <p class="hint">เว็บนี้เปิดให้เฉพาะคนที่เจ้าของเว็บอนุญาต</p>
+    <form id="form" class="stack">
+      <div><label class="fieldlabel" for="name">ชื่อ</label><input id="name" name="name" maxlength="80" autocomplete="name" required minlength="2"></div>
+      <div><label class="fieldlabel" for="who">คุณเป็นใคร</label><input id="who" name="who" maxlength="300" placeholder="เช่น เพื่อนที่โรงเรียน" required minlength="2"></div>
+      <div><label class="fieldlabel" for="source">ได้ลิงก์นี้มาจากไหน</label><input id="source" name="source" maxlength="300" placeholder="เช่น ใครส่งให้" required minlength="2"></div>
+      <div><label class="fieldlabel" for="why">ทำไมถึงได้มา</label><textarea id="why" name="why" maxlength="600" placeholder="เช่น อยากทำฟอนต์ลายมือไปทำอะไร" required minlength="2"></textarea></div>
+      <div><label class="fieldlabel" for="key">คีย์ (ถ้ามี)</label><input id="key" name="key" class="keyfield" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+        <p class="hint">ไม่มีคีย์ก็ส่งคำขอได้ เจ้าของเว็บจะเป็นคนอนุมัติ คีย์ใช้ได้กับเครื่องและเบราว์เซอร์ที่ใส่ครั้งแรกเท่านั้น</p></div>
+      <p id="err" class="err" role="alert"></p>
+      <button id="send" class="primary">ส่งคำขอ</button>
+      <p class="hint">เจ้าของเว็บจะเห็นคำตอบด้านบน ชนิดอุปกรณ์ และ IP ของคุณ</p>
+    </form>
+  </section>
+
+  <section id="s-pending" hidden>
+    <h2>ส่งคำขอแล้ว รอเจ้าของเว็บอนุมัติ</h2>
+    <p>เปิดหน้านี้จากเครื่องและเบราว์เซอร์เดิม พออนุมัติแล้วจะเข้าได้เอง</p>
+  </section>
+  <section id="s-closed" hidden>
+    <h2 id="closedtitle"></h2>
+    <p id="closedtext"></p>
+    <button id="again" class="ghost">กรอกข้อมูลใหม่หรือใส่คีย์</button>
+  </section>
+  <section id="s-offline" hidden>
+    <h2>ต่อเซิร์ฟเวอร์ไม่ได้</h2>
+    <p>เช็กอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่</p>
+  </section>
+</main>
+<script src="/gate.js"></script>
+</body>
+</html>
