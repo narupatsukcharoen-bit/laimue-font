@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ฟ้อนลายมือ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1324);--ink:light-dark(#141824,#e9ecf6);--soft:light-dark(#f2f4fa,#1a2036);
+  --line:light-dark(#dde2ee,#2c3352);--mute:light-dark(#5f6680,#9aa2bf);--accent:light-dark(#2343d6,#7d93ff);
+  --accentInk:#fff;--ok:light-dark(#1f8a4c,#5fd08e);--okbg:light-dark(#e6f5ec,#15301f);--danger:light-dark(#c62828,#ff8a80);
+  --paper:#ffffff;--paperInk:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--soft);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accentInk);font-weight:600}
+.ghost{background:transparent}
+.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+button:disabled{opacity:.4;cursor:default}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;color:var(--accent)}
+nav{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+nav button{border:0;background:transparent;min-width:96px}
+nav button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.15);font-weight:600;color:var(--accent)}
+.sync{margin-left:auto;font-size:13px;color:var(--mute)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.tab{display:none}.tab.on{display:block}
+#tab-write.on{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){#tab-write.on{grid-template-columns:auto minmax(0,1fr)}}
+.padhead{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.bigchar{font-size:52px;line-height:1;min-width:64px;text-align:center}
+.count{font-weight:600}.count.done{color:var(--ok)}
+.hint{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.board{position:relative;width:340px;max-width:100%;aspect-ratio:1000/1300;margin:0 auto;border-radius:16px;overflow:hidden;background:var(--paper);border:1px solid var(--line);touch-action:none;-webkit-user-select:none;user-select:none}
+.board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.grow{flex:1}
+.savedlabel{font-size:13px;color:var(--mute);margin-bottom:6px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;min-height:96px}
+.thumb{position:relative;flex:none;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px}
+.thumb svg{display:block;height:84px;width:auto}
+.thumb button{position:absolute;top:-2px;right:-2px;min-height:32px;width:32px;padding:0;border-radius:16px;background:var(--bg);font-size:18px;line-height:1}
+.summary{margin-bottom:8px}.total{font-size:20px;font-weight:700}
+.meter{height:6px;border-radius:3px;background:var(--soft);margin:8px 0}.meter div{height:100%;border-radius:3px;background:var(--accent);width:0}
+.group h3{display:flex;justify-content:space-between;font-size:17px;margin:18px 0 8px}.group h3 span{font-weight:400;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.cell{min-height:64px;padding:4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:2px solid transparent}
+.cell .c{font-size:24px;line-height:1.2;color:var(--mute)}
+.cell svg{height:36px;width:auto}
+.cell small{font-size:12px;color:var(--mute)}
+.cell.done{background:var(--okbg)}.cell.done small{color:var(--ok)}
+.cell.cur{border-color:var(--accent)}
+.previewbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.size{display:flex;align-items:center;gap:8px}
+textarea{width:100%;min-height:55vh;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--paper);color:var(--paperInk);font-size:44px;line-height:1.6;resize:vertical}
+.warn{color:#b35c00;font-size:14px}
+.form{max-width:720px}
+.form h2{font-size:18px;margin:26px 0 8px}
+.form input[type=text]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:18px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.row.col{display:grid;grid-template-columns:1fr auto}.row.col input{grid-column:1/-1;width:100%}
+select{min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
+input[type=range]{accent-color:var(--accent);min-height:32px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px}
+.steps{padding-left:20px;font-size:15px}.steps li{margin:6px 0}
+.ask{margin-top:10px;padding:12px;border-radius:12px;background:var(--soft)}
+@media(prefers-reduced-motion:no-preference){nav button{transition:background .15s}}
+.boardsize{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:14px;color:var(--mute);margin-bottom:8px}.boardsize label{display:flex;align-items:center;gap:6px}.boardsize input{width:130px}
+.pad{max-width:100%}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);cursor:pointer}.filebtn input{position:absolute;width:1px;height:1px;opacity:0}.filebtn:focus-within{outline:3px solid var(--accent)}
+.btnrow+.hint{margin-bottom:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ฟ้อนลายมือ</h1>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="write" aria-selected="true">เขียน</button>
+    <button role="tab" data-tab="preview">ทดลองพิมพ์</button>
+    <button role="tab" data-tab="font">ฟอนต์</button>
+  </nav>
+  <span id="sync" class="sync">กำลังโหลด…</span>
+</header>
+
+<main>
+  <!-- WRITE -->
+  <section id="tab-write" class="tab on">
+    <div class="pad">
+      <div class="padhead">
+        <span id="bigchar" class="bigchar">ก</span>
+        <div>
+          <div id="count" class="count">เขียนแล้ว 0/3</div>
+          <p id="hint" class="hint"></p>
+        </div>
+      </div>
+      <div class="boardsize">
+        <label>ขนาดกรอบ <input id="bh" type="range" min="220" max="900" step="10" value="440"></label>
+        <label>ความกว้าง <input id="bw" type="range" min="800" max="1600" step="50" value="1000"></label>
+      </div>
+      <div id="board" class="board">
+        <canvas id="guides"></canvas>
+        <canvas id="ink"></canvas>
+      </div>
+      <div class="tools">
+        <button id="clear" class="ghost">ล้าง</button>
+        <button id="undo" class="ghost">ย้อนเส้น</button>
+        <span class="grow"></span>
+        <button id="next" class="ghost">ตัวถัดไป</button>
+        <button id="save" class="primary">บันทึก</button>
+      </div>
+      <div class="savedlabel">ที่เขียนไว้ของตัวนี้ (แตะ × เพื่อลบ)</div>
+      <div id="thumbs" class="thumbs"></div>
+    </div>
+    <aside class="chars">
+      <div class="summary">
+        <div id="total" class="total">เขียนครบ 0 จาก 0 ตัว</div>
+        <div class="meter"><div id="meter"></div></div>
+        <p class="hint">ยิ่งเขียนหลายครั้ง ตัวที่ซ้ำกันในข้อความจะยิ่งดูไม่เหมือนกัน ตัวที่ยังไม่เขียนจะแสดงเป็นฟอนต์ปกติ</p>
+      </div>
+      <div id="groups"></div>
+    </aside>
+  </section>
+
+  <!-- PREVIEW -->
+  <section id="tab-preview" class="tab">
+    <div class="previewbar">
+      <button id="rebuild" class="primary">สร้างฟอนต์ใหม่</button>
+      <label class="size">ขนาด <input id="psize" type="range" min="18" max="96" value="44"></label>
+      <span id="pstatus" class="hint"></span>
+    </div>
+    <textarea id="ptext" spellcheck="false">สวัสดีครับ นี่คือลายมือของฉันเอง
+กินข้าวหรือยัง น้ำป่าไหลหลาก ปี่กลองดังก้อง
+Hello! This is my handwriting.
+aaaa กกกก</textarea>
+    <p id="missing" class="warn"></p>
+  </section>
+
+  <!-- FONT -->
+  <section id="tab-font" class="tab">
+    <div class="form">
+      <h2>ชื่อฟอนต์</h2>
+      <input id="fname" type="text" maxlength="40">
+
+      <h2>รูปแบบ</h2>
+      <label class="row">เขียนตัวละ
+        <select id="perchar"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select> ครั้ง</label>
+      <label class="row col">ความหนาเส้นในฟอนต์ <b id="thickv">1.0 เท่า</b><input id="thick" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+      <label class="row col">ระยะห่างตัวอักษร <b id="spacev">0</b><input id="space" type="range" min="-80" max="150" step="10" value="0"></label>
+      <label class="row col">ขนาดปากกาตอนเขียน <b id="penv">45</b><input id="pen" type="range" min="20" max="90" step="5" value="45"></label>
+      <label class="row"><input id="finger" type="checkbox" checked> เขียนด้วยนิ้วได้ (ปิดไว้ถ้าใช้ Apple Pencil อย่างเดียว จะได้ไม่มีรอยฝ่ามือ)</label>
+      <label class="row"><input id="auto" type="checkbox" checked> ไปตัวถัดไปเองเมื่อเขียนครบ</label>
+
+      <h2>เอาไปใช้</h2>
+      <div class="btnrow">
+        <button id="dlttf" class="primary">ดาวน์โหลดไฟล์ฟอนต์ (.ttf)</button>
+        <button id="dlprofile" class="ghost">ดาวน์โหลดโปรไฟล์ติดตั้ง (.zip)</button>
+      </div>
+      <p id="dlstatus" class="hint"></p>
+      <ol class="steps">
+        <li id="step1"><b>ติดตั้งด้วยโปรไฟล์:</b> ดาวน์โหลด .zip แล้วบันทึกลงแอป ไฟล์ แตะ zip ให้แตกออก แล้วแตะไฟล์ .mobileconfig จากนั้นไปที่ การตั้งค่า &gt; ทั่วไป &gt; VPN และการจัดการอุปกรณ์ &gt; แตะโปรไฟล์ &gt; ติดตั้ง (ต้องติดตั้งภายใน 8 นาที)</li>
+        <li><b>ถ้าแตะแล้วไม่มีอะไรขึ้น:</b> ดาวน์โหลด .ttf แล้วเปิดด้วยแอปติดตั้งฟอนต์ฟรีใน App Store เช่น iFont</li>
+        <li>ติดตั้งแล้วเลือกฟอนต์ได้ใน Pages, Keynote, Notes และแอปที่มีเมนูฟอนต์ ถ้าทำฟอนต์ใหม่ ให้ลบโปรไฟล์เก่าก่อน</li>
+      </ol>
+
+      <h2>ข้อมูล</h2>
+      <p id="storeinfo" class="hint"></p>
+      <div class="btnrow">
+        <button id="backup" class="ghost">สำรองลายมือ (.json)</button>
+        <label class="filebtn">นำเข้าลายมือจากไฟล์สำรอง<input id="restore" type="file" accept=".json,application/json"></label>
+      </div>
+      <p class="hint">ไฟล์สำรองใช้ย้ายลายมือไปเครื่องอื่น หรือไปเปิดในเว็บอีกที่ได้</p>
+      <button id="erase" class="danger">ลบลายมือทั้งหมด</button>
+      <div id="eraseask" class="ask" hidden>ลบลายมือทุกตัวจริงไหม กู้คืนไม่ได้
+        <button id="erase-yes" class="danger">ลบทั้งหมด</button> <button id="erase-no" class="ghost">ยกเลิก</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ฟ้อนลายมือ – font engine (JavaScript port of the Swift FontCore).
+// Turns handwriting samples into a TrueType font whose repeated letters rotate
+// through the written samples (GSUB calt), with Thai mark placement (GPOS mark-to-base,
+// tone lowering via GSUB). Works in browsers and in Node (module.exports).
+(function (root) {
+  'use strict';
+
+  // ---------- Character catalog ----------
+  const ASC = new Set([0x0E1B, 0x0E1D, 0x0E1F, 0x0E2C]);   // ป ฝ ฟ ฬ
+  const DESC = new Set([0x0E0E, 0x0E0F, 0x0E24, 0x0E26]);  // ฎ ฏ ฤ ฦ
+  const GROUPS = [
+    ['thaiConsonant', 'พยัญชนะไทย'], ['thaiVowel', 'สระไทย'], ['thaiMark', 'สระบน/ล่าง และวรรณยุกต์'],
+    ['thaiDigit', 'เลขไทย'], ['latinUpper', 'A–Z'], ['latinLower', 'a–z'], ['digit', '0–9'], ['punctuation', 'เครื่องหมาย'],
+  ];
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const CATALOG = [];
+  function add(cps, role, group) {
+    for (const cp of cps) CATALOG.push({ cp, ch: String.fromCodePoint(cp), role, group, ascender: ASC.has(cp), descender: DESC.has(cp) });
+  }
+  add(range(0x0E01, 0x0E2E), 'base', 'thaiConsonant');
+  add([0x0E30, 0x0E32, 0x0E33, 0x0E40, 0x0E41, 0x0E42, 0x0E43, 0x0E44, 0x0E45, 0x0E2F, 0x0E46], 'base', 'thaiVowel');
+  add([0x0E31, 0x0E34, 0x0E35, 0x0E36, 0x0E37, 0x0E47, 0x0E4D], 'upperVowel', 'thaiMark');
+  add([0x0E48, 0x0E49, 0x0E4A, 0x0E4B, 0x0E4C], 'tone', 'thaiMark');
+  add([0x0E38, 0x0E39, 0x0E3A], 'lowerVowel', 'thaiMark');
+  add(range(0x0E50, 0x0E59), 'base', 'thaiDigit');
+  add(range(0x41, 0x5A), 'base', 'latinUpper');
+  add(range(0x61, 0x7A), 'base', 'latinLower');
+  add(range(0x30, 0x39), 'base', 'digit');
+  add([...".,!?'\"-()/:;&@#%+=*"].map(c => c.codePointAt(0)), 'base', 'punctuation');
+  const BY_CP = new Map(CATALOG.map(c => [c.cp, c]));
+  const isMark = role => role !== 'base';
+
+  // Writing box geometry, font units (1000/em, y up, baseline 0). GUESS values, tune after real use.
+  const G = {
+    unitsPerEm: 1000, boxMinX: 0, boxMaxX: 1000, boxMaxY: 1000, boxMinY: -300,
+    descender: -250, baseline: 0, xHeight: 450, capHeight: 650, upperVowelTop: 720, toneTop: 920,
+    toneDrop: 200, ghostMinX: 300, ghostMaxX: 700, get ghostCenterX() { return (this.ghostMinX + this.ghostMaxX) / 2; },
+  };
+
+  // Swift's .rounded(): half away from zero.
+  const rnd = v => (v < 0 ? -Math.round(-v) : Math.round(v));
+  const hyp = (x, y) => Math.hypot(x, y);
+
+  // ---------- Stroke outliner ----------
+  // stroke = array of [x, y, width]; returns contours of {x, y, on}.
+  function outline(strokes, thickness) {
+    const minimumWidth = 14, tol = 1.6;
+    const out = [];
+    for (const s of strokes) { const c = strokeContour(s); if (c) out.push(c); }
+    return out;
+
+    function strokeContour(raw) {
+      let pts = [];
+      for (const p of raw) {
+        const l = pts[pts.length - 1];
+        if (l && hyp(p[0] - l[0], p[1] - l[1]) < 2.0) continue;
+        pts.push(p);
+      }
+      const last = raw[raw.length - 1], kept = pts[pts.length - 1];
+      if (last && kept && (kept[0] !== last[0] || kept[1] !== last[1] || kept[2] !== last[2]) && pts.length > 1) pts[pts.length - 1] = last;
+      if (!pts.length) return null;
+      const radii = pts.map(p => Math.max(p[2] * thickness, minimumWidth) / 2);
+      let length = 0;
+      for (let i = 1; i < pts.length; i++) length += hyp(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const rmax = Math.max(...radii);
+      if (pts.length === 1 || length < rmax * 0.6) {
+        const c = pts[Math.floor(pts.length / 2)], poly = [];
+        for (let j = 0; j < 12; j++) { const a = -j / 12 * 2 * Math.PI; poly.push([c[0] + Math.cos(a) * rmax, c[1] + Math.sin(a) * rmax]); }
+        return quad(poly);
+      }
+      const n = pts.length, left = [], right = [], normals = [];
+      for (let i = 0; i < n; i++) {
+        const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+        let tx = b[0] - a[0], ty = b[1] - a[1];
+        const len = hyp(tx, ty);
+        if (len < 1e-6) { tx = 1; ty = 0; } else { tx /= len; ty /= len; }
+        const nx = -ty, ny = tx;
+        normals.push([nx, ny]);
+        left.push([pts[i][0] + nx * radii[i], pts[i][1] + ny * radii[i]]);
+        right.push([pts[i][0] - nx * radii[i], pts[i][1] - ny * radii[i]]);
+      }
+      let poly = simplify(left, tol);
+      poly = poly.concat(cap(pts[n - 1], normals[n - 1], radii[n - 1], true));
+      poly = poly.concat(simplify(right, tol).reverse());
+      poly = poly.concat(cap(pts[0], normals[0], radii[0], false));
+      return quad(poly);
+    }
+    function cap(c, nrm, r, fromLeft) {
+      const base = Math.atan2(nrm[1], nrm[0]) + (fromLeft ? 0 : Math.PI), res = [];
+      for (let j = 1; j <= 5; j++) { const a = base - Math.PI * j / 6; res.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]); }
+      return res;
+    }
+    function quad(poly) {
+      const f = poly[0], l = poly[poly.length - 1];
+      const o = [{ x: rnd((f[0] + l[0]) / 2), y: rnd((f[1] + l[1]) / 2), on: true }];
+      for (const p of poly) {
+        const q = { x: rnd(p[0]), y: rnd(p[1]), on: false }, prev = o[o.length - 1];
+        if (prev.x === q.x && prev.y === q.y) continue;
+        o.push(q);
+      }
+      return o;
+    }
+    function simplify(p, t) {
+      if (p.length <= 2) return p.slice();
+      const keep = new Array(p.length).fill(false); keep[0] = keep[p.length - 1] = true;
+      const st = [[0, p.length - 1]];
+      while (st.length) {
+        const [s, e] = st.pop();
+        if (e <= s + 1) continue;
+        const [ax, ay] = p[s], [bx, by] = p[e], dx = bx - ax, dy = by - ay;
+        const len = Math.max(hyp(dx, dy), 1e-9);
+        let best = -1, idx = -1;
+        for (let i = s + 1; i < e; i++) {
+          const d = Math.abs(dy * p[i][0] - dx * p[i][1] + bx * ay - by * ax) / len;
+          if (d > best) { best = d; idx = i; }
+        }
+        if (best > t) { keep[idx] = true; st.push([s, idx]); st.push([idx, e]); }
+      }
+      return p.filter((_, i) => keep[i]);
+    }
+  }
+
+  // ---------- Binary helpers ----------
+  class Bytes {
+    constructor() { this.a = []; }
+    u8(v) { this.a.push(v & 255); }
+    u16(v) { v &= 0xFFFF; this.a.push(v >> 8, v & 255); }
+    i16(v) { v = Math.max(-32768, Math.min(32767, v)); this.u16(v < 0 ? v + 65536 : v); }
+    u32(v) { v = v >>> 0; this.u16(v >>> 16); this.u16(v & 0xFFFF); }
+    i64(v) { this.u32(Math.floor(v / 4294967296)); this.u32(v % 4294967296); }
+    tag(s) { for (let i = 0; i < 4; i++) this.a.push(i < s.length ? s.charCodeAt(i) : 32); }
+    pad4() { while (this.a.length % 4) this.a.push(0); }
+  }
+  class Node extends Bytes {
+    constructor() { super(); this.links = []; }
+    off16(n) { if (n) this.links.push([this.a.length, n]); this.u16(0); }
+    serialize() {
+      const order = [], pos = new Map(); let cur = 0;
+      const place = n => { if (pos.has(n)) return; pos.set(n, cur); order.push(n); cur += n.a.length; for (const l of n.links) place(l[1]); };
+      place(this);
+      const out = [];
+      for (const n of order) for (const b of n.a) out.push(b);
+      for (const n of order) {
+        const base = pos.get(n);
+        for (const [p, t] of n.links) {
+          const d = pos.get(t) - base;
+          if (d <= 0 || d > 0xFFFF) throw new Error('ข้อมูลฟอนต์ใหญ่เกินไป ลองลดจำนวนแบบต่อตัว');
+          out[base + p] = d >> 8; out[base + p + 1] = d & 255;
+        }
+      }
+      return out;
+    }
+  }
+
+  // ---------- Font builder ----------
+  function nikhahitFromSaraAm(sample) {
+    const limit = G.xHeight + 40;
+    const circle = sample.filter(s => s.length && s.every(p => p[1] > limit));
+    const xs = circle.flatMap(s => s.map(p => p[0]));
+    if (!xs.length) return null;
+    const shift = G.ghostCenterX + 90 - (Math.min(...xs) + Math.max(...xs)) / 2;
+    return circle.map(s => s.map(p => [p[0] + shift, p[1], p[2]]));
+  }
+
+  function bbox(contours) {
+    let b = null;
+    for (const c of contours) for (const p of c) {
+      if (!b) b = [p.x, p.y, p.x, p.y];
+      else { b[0] = Math.min(b[0], p.x); b[1] = Math.min(b[1], p.y); b[2] = Math.max(b[2], p.x); b[3] = Math.max(b[3], p.y); }
+    }
+    return b || [0, 0, 0, 0];
+  }
+
+  /**
+   * samples: { [codepoint]: sample[] }, sample = stroke[], stroke = [x, y, width][] (font units)
+   * options: { familyName, postScriptName, thickness=1, sideBearing=50, letterSpacing=0, spaceWidth=320, version='1.000', date }
+   * returns Uint8Array (.ttf)
+   */
+  function buildFont(input, opt) {
+    opt = Object.assign({ thickness: 1, sideBearing: 50, letterSpacing: 0, spaceWidth: 320, version: '1.000' }, opt);
+    const samples = Object.assign({}, input);
+    const nonEmpty = list => (list || []).filter(s => !s.every(st => st.length === 0));
+    if (!nonEmpty(samples[0x0E4D]).length && samples[0x0E33]) {
+      const d = samples[0x0E33].map(nikhahitFromSaraAm).filter(Boolean);
+      if (d.length) samples[0x0E4D] = d;
+    }
+    const sb = opt.sideBearing;
+    const glyphs = [notdef(), { contours: [], advance: opt.spaceWidth, mark: false }];
+    const chars = [], pending = [];
+    for (const c of CATALOG) {
+      const usable = nonEmpty(samples[c.cp]);
+      if (!usable.length) continue;
+      chars.push({ c, gids: [glyphs.length] });
+      glyphs.push(makeGlyph(usable[0], c));
+      for (const s of usable.slice(1)) pending.push([chars.length - 1, s]);
+    }
+    if (!chars.length) throw new Error('ยังไม่มีตัวอักษรที่เขียนไว้');
+    for (const [ci, s] of pending) { chars[ci].gids.push(glyphs.length); glyphs.push(makeGlyph(s, chars[ci].c)); }
+    const lowTone = new Map();
+    for (const cg of chars) if (cg.c.role === 'tone') for (const g of cg.gids) {
+      const src = glyphs[g];
+      const low = Object.assign({}, src, { contours: src.contours.map(c => c.map(p => ({ x: p.x, y: p.y - G.toneDrop, on: p.on }))) });
+      lowTone.set(g, glyphs.length); glyphs.push(low);
+    }
+    if (glyphs.length >= 65000) throw new Error('จำนวนตัวอักษรเกินที่ฟอนต์รองรับ');
+    for (const g of glyphs) { g.bb = bbox(g.contours); g.points = g.contours.reduce((a, c) => a + c.length, 0); }
+
+    const cmap = new Map([[0x20, 1], [0xA0, 1]]);
+    for (const cg of chars) cmap.set(cg.c.cp, cg.gids[0]);
+
+    const T = {};
+    const [glyf, loca] = glyfLoca(glyphs);
+    T.glyf = glyf; T.loca = loca;
+    T.head = head(glyphs); T.hhea = hhea(glyphs); T.hmtx = hmtx(glyphs); T.maxp = maxp(glyphs);
+    T['OS/2'] = os2(glyphs, cmap); T.name = name(); T.cmap = cmapTable(cmap); T.post = post();
+    T.GDEF = gdef(glyphs).serialize();
+    T.GSUB = gsub(chars, lowTone).serialize();
+    if (glyphs.some(g => g.mark)) T.GPOS = gpos(glyphs).serialize();
+    return new Uint8Array(assemble(T));
+
+    function makeGlyph(sample, c) {
+      const g = { contours: outline(sample, opt.thickness), advance: 0, mark: isMark(c.role), markClass: 0, markAnchor: [0, 0], upper: [0, 0], lower: [0, 0] };
+      const b = bbox(g.contours);
+      let dx;
+      if (g.mark) {
+        dx = -(G.ghostMaxX + sb);
+        g.markClass = c.role === 'lowerVowel' ? 1 : 0;
+        g.markAnchor = [G.ghostCenterX + dx, 0];
+      } else {
+        dx = sb - b[0];
+        const w = b[2] - b[0];
+        g.advance = Math.max(w + 2 * sb + opt.letterSpacing, sb);
+        const center = Math.trunc(w / 2) + sb;
+        g.upper = [c.ascender ? center - Math.trunc(w * 0.28) : center, 0];
+        g.lower = [center, c.descender ? -200 : 0];
+      }
+      g.contours = g.contours.map(ct => ct.map(p => ({ x: p.x + dx, y: p.y, on: p.on })));
+      return g;
+    }
+    function notdef() {
+      const rect = (x0, y0, x1, y1, cw) => { const p = [[x0, y0], [x0, y1], [x1, y1], [x1, y0]]; return (cw ? p : p.reverse()).map(q => ({ x: q[0], y: q[1], on: true })); };
+      return { contours: [rect(50, 0, 450, 650, true), rect(100, 50, 400, 600, false)], advance: 500, mark: false };
+    }
+    function encode(g) {
+      if (!g.contours.length) return [];
+      const w = new Bytes(), b = g.bb;
+      w.i16(g.contours.length); w.i16(b[0]); w.i16(b[1]); w.i16(b[2]); w.i16(b[3]);
+      let end = -1; for (const c of g.contours) { end += c.length; w.u16(end); }
+      w.u16(0);
+      const fl = [], xs = [], ys = []; let px = 0, py = 0;
+      for (const c of g.contours) for (const p of c) {
+        let f = p.on ? 1 : 0; const dx = p.x - px, dy = p.y - py;
+        if (dx === 0) f |= 0x10; else if (Math.abs(dx) < 256) { f |= 0x02; if (dx > 0) f |= 0x10; xs.push(Math.abs(dx)); } else { const v = dx < 0 ? dx + 65536 : dx; xs.push(v >> 8, v & 255); }
+        if (dy === 0) f |= 0x20; else if (Math.abs(dy) < 256) { f |= 0x04; if (dy > 0) f |= 0x20; ys.push(Math.abs(dy)); } else { const v = dy < 0 ? dy + 65536 : dy; ys.push(v >> 8, v & 255); }
+        fl.push(f); px = p.x; py = p.y;
+      }
+      w.a.push(...fl, ...xs, ...ys); w.pad4();
+      return w.a;
+    }
+    function glyfLoca(gs) {
+      const glyf = [], loca = new Bytes();
+      for (const g of gs) { loca.u32(glyf.length); for (const b of encode(g)) glyf.push(b); }
+      loca.u32(glyf.length);
+      return [glyf, loca.a];
+    }
+    function fontBBox(gs) {
+      let r = [0, G.descender, 0, G.capHeight];
+      for (const g of gs) if (g.contours.length) { const b = g.bb; r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])]; }
+      return r;
+    }
+    function head(gs) {
+      const w = new Bytes(), b = fontBBox(gs);
+      const now = Math.floor((opt.date || Date.now()) / 1000) + 2082844800;
+      w.u32(0x10000); w.u32(Math.trunc((parseFloat(opt.version) || 1) * 65536)); w.u32(0); w.u32(0x5F0F3CF5);
+      w.u16(0x000B); w.u16(1000); w.i64(now); w.i64(now);
+      w.i16(b[0]); w.i16(b[1]); w.i16(b[2]); w.i16(b[3]);
+      w.u16(0); w.u16(8); w.i16(2); w.i16(1); w.i16(0);
+      return w.a;
+    }
+    function hhea(gs) {
+      const w = new Bytes(); let minL = 0, minR = 0, maxE = 0;
+      for (const g of gs) if (g.contours.length) { minL = Math.min(minL, g.bb[0]); minR = Math.min(minR, g.advance - g.bb[2]); maxE = Math.max(maxE, g.bb[2]); }
+      w.u32(0x10000); w.i16(1000); w.i16(-320); w.i16(80);
+      w.u16(Math.max(...gs.map(g => g.advance))); w.i16(minL); w.i16(minR); w.i16(maxE);
+      w.i16(1); w.i16(0); w.i16(0); for (let i = 0; i < 4; i++) w.i16(0); w.i16(0); w.u16(gs.length);
+      return w.a;
+    }
+    function hmtx(gs) { const w = new Bytes(); for (const g of gs) { w.u16(Math.max(g.advance, 0)); w.i16(g.contours.length ? g.bb[0] : 0); } return w.a; }
+    function maxp(gs) {
+      const w = new Bytes();
+      w.u32(0x10000); w.u16(gs.length);
+      w.u16(Math.min(Math.max(...gs.map(g => g.points)), 0xFFFF)); w.u16(Math.max(...gs.map(g => g.contours.length)));
+      w.u16(0); w.u16(0); w.u16(2); for (let i = 0; i < 7; i++) w.u16(0); w.u16(0);
+      return w.a;
+    }
+    function os2(gs, cm) {
+      const w = new Bytes(), b = fontBBox(gs);
+      const bases = gs.filter(g => !g.mark && g.advance > 0);
+      const avg = bases.length ? Math.trunc(bases.reduce((a, g) => a + g.advance, 0) / bases.length) : 500;
+      const codes = [...cm.keys()].sort((x, y) => x - y);
+      w.u16(4); w.i16(avg); w.u16(400); w.u16(5); w.u16(0);
+      for (const v of [650, 600, 0, 75, 650, 600, 0, 350, 50, 260]) w.i16(v);
+      w.i16(0); for (let i = 0; i < 10; i++) w.u8(i === 0 ? 3 : 0);
+      w.u32((1 << 0) | (1 << 24)); w.u32(0); w.u32(0); w.u32(0);
+      w.tag('LAIM'); w.u16(0x40 | 0x80);
+      w.u16(Math.min(codes[0], 0xFFFF)); w.u16(Math.min(codes[codes.length - 1], 0xFFFF));
+      w.i16(1000); w.i16(-320); w.i16(80);
+      w.u16(Math.max(1000, b[3])); w.u16(Math.max(320, -b[1]));
+      w.u32((1 << 0) | (1 << 16)); w.u32(0);
+      w.i16(G.xHeight); w.i16(G.capHeight); w.u16(0); w.u16(0x20); w.u16(4);
+      return w.a;
+    }
+    function name() {
+      const family = opt.familyName || 'Laimue';
+      const ps = (opt.postScriptName || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 63);
+      const recs = [[1, family], [2, 'Regular'], [3, `${ps};${opt.version}`], [4, family], [5, `Version ${opt.version}`], [6, ps || 'LaimueHand']];
+      const w = new Bytes(), str = [];
+      w.u16(0); w.u16(recs.length); w.u16(6 + 12 * recs.length);
+      for (const [id, text] of recs) {
+        w.u16(3); w.u16(1); w.u16(0x409); w.u16(id); w.u16(text.length * 2); w.u16(str.length);
+        for (let i = 0; i < text.length; i++) { const u = text.charCodeAt(i); str.push(u >> 8, u & 255); }
+      }
+      return w.a.concat(str);
+    }
+    function cmapTable(cm) {
+      const codes = [...cm.keys()].filter(c => c < 0xFFFF).sort((x, y) => x - y), seg = codes.length + 1;
+      const s = new Bytes();
+      s.u16(4); s.u16(16 + seg * 8); s.u16(0); s.u16(seg * 2);
+      let p = 1, e = 0; while (p * 2 <= seg) { p *= 2; e++; }
+      s.u16(2 * p); s.u16(e); s.u16(2 * seg - 2 * p);
+      for (const c of codes) s.u16(c); s.u16(0xFFFF); s.u16(0);
+      for (const c of codes) s.u16(c); s.u16(0xFFFF);
+      for (const c of codes) s.u16((cm.get(c) - c + 65536) % 65536); s.u16(1);
+      for (const _ of codes) s.u16(0); s.u16(0);
+      const w = new Bytes(); w.u16(0); w.u16(2); w.u16(0); w.u16(3); w.u32(20); w.u16(3); w.u16(1); w.u32(20);
+      return w.a.concat(s.a);
+    }
+    function post() { const w = new Bytes(); w.u32(0x30000); w.u32(0); w.i16(-100); w.i16(50); w.u32(0); for (let i = 0; i < 4; i++) w.u32(0); return w.a; }
+
+    function coverage(gids) { const s = [...new Set(gids)].sort((x, y) => x - y), n = new Node(); n.u16(1); n.u16(s.length); for (const g of s) n.u16(g); return n; }
+    function single(map) { const k = [...map.keys()].sort((x, y) => x - y), n = new Node(); n.u16(2); n.off16(coverage(k)); n.u16(k.length); for (const x of k) n.u16(map.get(x)); return n; }
+    function chain(back, input, ahead, lookup) {
+      const n = new Node(); n.u16(3);
+      n.u16(back.length); for (const b of back) n.off16(coverage(b));
+      n.u16(1); n.off16(coverage(input));
+      n.u16(ahead.length); for (const l of ahead) n.off16(coverage(l));
+      if (lookup != null) { n.u16(1); n.u16(0); n.u16(lookup); } else n.u16(0);
+      return n;
+    }
+    function lookupNode(type, flag, subs) { const n = new Node(); n.u16(type); n.u16(flag); n.u16(subs.length); for (const s of subs) n.off16(s); return n; }
+    function layout(features, lookups) {
+      const r = new Node(), sl = new Node(), fl = new Node(), ll = new Node();
+      r.u16(1); r.u16(0); r.off16(sl); r.off16(fl); r.off16(ll);
+      const feats = features.filter(f => f[1].length).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      const scripts = ['DFLT', 'latn', 'thai'];
+      sl.u16(scripts.length);
+      for (const s of scripts) {
+        const sc = new Node(), ls = new Node();
+        sc.off16(ls); sc.u16(0);
+        ls.u16(0); ls.u16(0xFFFF); ls.u16(feats.length); feats.forEach((_, i) => ls.u16(i));
+        sl.tag(s); sl.off16(sc);
+      }
+      fl.u16(feats.length);
+      for (const [tag, idx] of feats) { const f = new Node(); f.u16(0); f.u16(idx.length); for (const i of idx) f.u16(i); fl.tag(tag); fl.off16(f); }
+      ll.u16(lookups.length); for (const l of lookups) ll.off16(l);
+      return r;
+    }
+    function gsub(chars, lowTone) {
+      const bases = chars.filter(x => x.c.role === 'base'), marks = chars.filter(x => isMark(x.c.role));
+      const tones = chars.filter(x => x.c.role === 'tone'), lowers = chars.filter(x => x.c.role === 'lowerVowel');
+      const am = chars.filter(x => x.c.cp === 0x0E33);
+      // Each letter walks its samples in its own shuffled cycle, so the same letter
+      // never repeats back to back and the order does not look like 1 2 3 1 2 3.
+      // The step taken depends on which sample the previous letter used, so mixed
+      // text gets a different order again.
+      let seed = 2166136261;
+      for (const ch of String(opt.postScriptName || '')) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
+      function cycleNext(cp, m) {
+        let x = (seed ^ Math.imul(cp, 2654435761)) >>> 0 || 1;
+        const rand = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+        const order = [0];
+        const rest = Array.from({ length: m - 1 }, (_, i) => i + 1);
+        while (rest.length) order.push(rest.splice(Math.floor(rand() * rest.length), 1)[0]);
+        const next = new Array(m);
+        order.forEach((v, i) => { next[v] = order[(i + 1) % m]; });
+        return next;
+      }
+      function rotation(group, flag) {
+        const n = Math.max(1, ...group.map(g => g.gids.length)), steps = [];
+        const nexts = new Map(group.map(cg => [cg, cycleNext(cg.c.cp, cg.gids.length)]));
+        for (let k = 0; k < n; k++) {
+          const map = new Map();
+          for (const cg of group) {
+            const m = cg.gids.length; if (m < 2) continue;
+            const t = nexts.get(cg)[k % m];
+            if (t !== 0) map.set(cg.gids[0], cg.gids[t]);
+          }
+          if (map.size) steps.push([k, map]);
+        }
+        return { flag, group, steps };
+      }
+      const rots = [rotation(bases, 0x0008), rotation(marks, 0x0002)].filter(r => r.steps.length);
+      const hasLow = lowTone.size > 0 && bases.length > 0;
+      const chainCount = rots.length + (hasLow ? 1 : 0);
+      const singles = [], chains = [];
+      for (const r of rots) {
+        const subs = [];
+        for (const [k, map] of r.steps) {
+          const backSet = r.group.filter(g => k < g.gids.length).map(g => g.gids[k]);
+          const idx = chainCount + singles.length; singles.push(map);
+          subs.push(chain([backSet], r.group.map(g => g.gids[0]), [], idx));
+        }
+        chains.push(lookupNode(6, r.flag, subs));
+      }
+      if (hasLow) {
+        const idx = chainCount + singles.length; singles.push(lowTone);
+        const baseAll = bases.flatMap(x => x.gids), high = tones.flatMap(x => x.gids), subs = [];
+        if (am.length) subs.push(chain([baseAll], high, [am.flatMap(x => x.gids)], null));
+        subs.push(chain([baseAll], high, [], idx));
+        if (lowers.length) subs.push(chain([lowers.flatMap(x => x.gids), baseAll], high, [], idx));
+        chains.push(lookupNode(6, 0, subs));
+      }
+      const fi = chains.map((_, i) => i);
+      return layout([['calt', fi], ['ccmp', fi]], chains.concat(singles.map(m => lookupNode(1, 0, [single(m)]))));
+    }
+    function gpos(gs) {
+      const markG = [], baseG = [];
+      gs.forEach((g, i) => { if (g.mark) markG.push(i); else if (g.contours.length && i !== 0) baseG.push(i); });
+      const anchor = p => { const a = new Node(); a.u16(1); a.i16(p[0]); a.i16(p[1]); return a; };
+      const sub = new Node(), ma = new Node(), ba = new Node();
+      sub.u16(1); sub.off16(coverage(markG)); sub.off16(coverage(baseG)); sub.u16(2); sub.off16(ma); sub.off16(ba);
+      ma.u16(markG.length); for (const g of markG) { ma.u16(gs[g].markClass); ma.off16(anchor(gs[g].markAnchor)); }
+      ba.u16(baseG.length); for (const g of baseG) { ba.off16(anchor(gs[g].upper)); ba.off16(anchor(gs[g].lower)); }
+      return layout([['mark', [0]]], [lookupNode(4, 0, [sub])]);
+    }
+    function gdef(gs) {
+      const r = new Node(), cd = new Node();
+      r.u16(1); r.u16(0); r.off16(cd); r.off16(null); r.off16(null); r.off16(null);
+      const ranges = [];
+      for (let g = 1; g < gs.length; g++) {
+        const cls = gs[g].mark ? 3 : 1, l = ranges[ranges.length - 1];
+        if (l && l[1] === g - 1 && l[2] === cls) l[1] = g; else ranges.push([g, g, cls]);
+      }
+      cd.u16(2); cd.u16(ranges.length); for (const x of ranges) { cd.u16(x[0]); cd.u16(x[1]); cd.u16(x[2]); }
+      return r;
+    }
+    function checksum(d) {
+      let s = 0;
+      for (let i = 0; i < d.length; i += 4) s = (s + (((d[i] | 0) << 24) >>> 0) + ((d[i + 1] | 0) << 16) + ((d[i + 2] | 0) << 8) + (d[i + 3] | 0)) >>> 0;
+      return s;
+    }
+    function assemble(T) {
+      const tags = Object.keys(T).sort(), n = tags.length, w = new Bytes();
+      let p = 1, e = 0; while (p * 2 <= n) { p *= 2; e++; }
+      w.u32(0x10000); w.u16(n); w.u16(p * 16); w.u16(e); w.u16(n * 16 - p * 16);
+      let body = [], headOff = 0;
+      for (const t of tags) {
+        const d = T[t], off = 12 + 16 * n + body.length;
+        w.tag(t); w.u32(checksum(d)); w.u32(off); w.u32(d.length);
+        if (t === 'head') headOff = off;
+        for (const b of d) body.push(b);
+        while (body.length % 4) body.push(0);
+      }
+      const font = w.a.concat(body);
+      const adj = (0xB1B0AFBA - checksum(font) + 4294967296) % 4294967296;
+      font[headOff + 8] = adj >>> 24; font[headOff + 9] = (adj >>> 16) & 255; font[headOff + 10] = (adj >>> 8) & 255; font[headOff + 11] = adj & 255;
+      return font;
+    }
+  }
+
+  // ---------- Configuration profile (.mobileconfig) ----------
+  function b64(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'binary').toString('base64');
+  }
+  function uuid() {
+    const h = '0123456789ABCDEF'; let s = '';
+    for (let i = 0; i < 32; i++) s += h[Math.floor(Math.random() * 16)];
+    return `${s.slice(0, 8)}-${s.slice(8, 12)}-4${s.slice(13, 16)}-8${s.slice(17, 20)}-${s.slice(20)}`;
+  }
+  function makeProfile(fontBytes, fileName, displayName, identifier) {
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const data = b64(fontBytes).replace(/.{1,68}/g, '$&\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>Font</key>
+			<data>
+${data}</data>
+			<key>Name</key>
+			<string>${esc(fileName)}</string>
+			<key>PayloadDisplayName</key>
+			<string>${esc(displayName)}</string>
+			<key>PayloadIdentifier</key>
+			<string>${esc(identifier)}.font</string>
+			<key>PayloadType</key>
+			<string>com.apple.font</string>
+			<key>PayloadUUID</key>
+			<string>${uuid()}</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>ติดตั้งฟอนต์ลายมือ ${esc(displayName)} ให้ใช้ได้ในทุกแอป</string>
+	<key>PayloadDisplayName</key>
+	<string>ฟอนต์ ${esc(displayName)}</string>
+	<key>PayloadIdentifier</key>
+	<string>${esc(identifier)}</string>
+	<key>PayloadOrganization</key>
+	<string>ฟ้อนลายมือ</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>${uuid()}</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
+`;
+  }
+
+  const api = { CATALOG, BY_CP, GROUPS, G, isMark, buildFont, makeProfile, outline };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FontCore = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>
+// ฟ้อนลายมือ – web app (writing pad, preview, export). Font engine: fontcore.js
+{
+  const FC = window.FontCore, G = FC.G;
+  const $ = id => document.getElementById(id);
+  const LS_KEY = 'laimue.v1';
+
+  // ---------- State ----------
+  const defaults = () => ({
+    familyName: 'ลายมือของฉัน',
+    psName: 'LaimueHand-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+    perChar: 5, thickness: 1, spacing: 0, pen: 45, finger: true, auto: true,
+    boardH: 440,      // height of the writing box on screen, px
+    boardW: 1000,     // width of the writing box, font units (height is always 1300)
+  });
+  let settings = defaults();
+  let samples = {};               // cp -> [{id, s: strokes}]
+  let current = FC.CATALOG[0];
+  let strokes = [];               // strokes being written, font units
+  let fontStale = true, previewName = null, previewN = 0;
+
+  const list = cp => samples[cp] || [];
+  const done = c => list(c.cp).length >= settings.perChar;
+  const label = c => (FC.isMark(c.role) ? '◌' : '') + c.ch;
+
+  // ---------- Storage: this browser + account (db) ----------
+  let db = null, uid = null, cloud = 'none';
+  const queue = {};
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ settings, samples })); }
+    catch (e) { if (!db) setSync('บันทึกในเบราว์เซอร์ไม่ได้ กด สำรองลายมือ ที่แท็บ ฟอนต์ ไว้ก่อน'); }
+  }
+  function loadLocal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (d) { settings = Object.assign(defaults(), d.settings); samples = d.samples || {}; }
+    } catch (e) { /* ignore */ }
+  }
+  function cloudWrite(docId, value) {
+    if (!db || !uid) return;
+    const path = `data/users/${uid}/${docId}`;
+    queue[docId] = (queue[docId] || Promise.resolve()).then(() =>
+      db.doc(path).set({ v: JSON.stringify(value), t: Date.now() })
+    ).then(() => setSync('บันทึกในบัญชีแล้ว'), () => setSync('บันทึกในบัญชีไม่สำเร็จ เก็บไว้ในเครื่องนี้แล้ว'));
+  }
+  function persistChar(cp) { saveLocal(); cloudWrite('c' + cp, list(cp)); }
+  function persistSettings() { saveLocal(); cloudWrite('settings', settings); }
+  function setSync(t) { $('sync').textContent = t; }
+
+  async function connectCloud() {
+    try {
+      const [d, u] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+      if (!d || !u) { setSync('เก็บไว้ในเครื่องนี้'); return; }
+      uid = await u.id();
+      if (!uid) { setSync('เก็บไว้ในเครื่องนี้'); return; }
+      db = d;
+      setSync('กำลังโหลดจากบัญชี…');
+      const snap = await Promise.race([
+        db.collection(`data/users/${uid}`).get(),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000)),
+      ]);
+      let found = 0;
+      for (const doc of snap.docs) {
+        const v = doc.data()?.v; if (typeof v !== 'string') continue;
+        let val; try { val = JSON.parse(v); } catch (e) { continue; }
+        if (doc.id === 'settings') settings = Object.assign(defaults(), val);
+        else if (doc.id.startsWith('c')) { samples[doc.id.slice(1)] = Array.isArray(val) ? val : []; found++; }
+      }
+      // Anything written on this device before signing in goes up to the account.
+      if (!found) { for (const cp of Object.keys(samples)) if (list(cp).length) cloudWrite('c' + cp, list(cp)); cloudWrite('settings', settings); }
+      cloud = 'on';
+      saveLocal();
+      setSync('บันทึกในบัญชี ใช้ต่อได้ทุกเครื่อง');
+      fontStale = true;
+      applyBoardSize(); renderAll();
+    } catch (e) {
+      setSync('เก็บไว้ในเครื่องนี้');
+    }
+  }
+
+  // ---------- Tabs ----------
+  const tabs = [...document.querySelectorAll('#tabs button')];
+  function showTab(name) {
+    for (const b of tabs) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+    for (const s of document.querySelectorAll('.tab')) s.classList.toggle('on', s.id === 'tab-' + name);
+    if (name === 'write') sizeBoard();
+    if (name === 'preview' && fontStale) rebuildPreview();
+  }
+  tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+  // ---------- Writing board ----------
+  const board = $('board'), gc = $('guides'), ic = $('ink');
+  let scale = 1, dpr = 1;   // css px per font unit
+  const toX = u => (u - G.boxMinX) * scale, toY = u => (G.boxMaxY - u) * scale;
+
+  function sizeBoard() {
+    const r = board.getBoundingClientRect();
+    if (!r.width) return;
+    dpr = window.devicePixelRatio || 1;
+    scale = r.width / settings.boardW;
+    for (const c of [gc, ic]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+    drawGuides(); drawInk();
+  }
+  new ResizeObserver(sizeBoard).observe(board);
+  function applyBoardSize() {
+    const H = G.boxMaxY - G.boxMinY;
+    board.style.aspectRatio = `${settings.boardW} / ${H}`;
+    const w = Math.round(settings.boardH * settings.boardW / H);
+    board.style.width = `${w}px`;
+    board.closest('.pad').style.width = `${Math.max(w, 380)}px`;
+    $('bh').value = settings.boardH; $('bw').value = settings.boardW;
+    sizeBoard();
+  }
+  $('bh').addEventListener('input', () => { settings.boardH = +$('bh').value; applyBoardSize(); });
+  $('bw').addEventListener('input', () => { settings.boardW = +$('bw').value; applyBoardSize(); });
+  for (const id of ['bh', 'bw']) $(id).addEventListener('change', persistSettings);
+
+  function drawGuides() {
+    const x = gc.getContext('2d');
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = gc.width / dpr;
+    x.clearRect(0, 0, W, gc.height / dpr);
+    const line = (u, color, dash, lab, w = 1) => {
+      x.beginPath(); x.setLineDash(dash); x.strokeStyle = color; x.lineWidth = w;
+      x.moveTo(0, toY(u)); x.lineTo(W, toY(u)); x.stroke(); x.setLineDash([]);
+      x.fillStyle = color; x.font = '11px "IBM Plex Sans Thai", sans-serif'; x.fillText(lab, 6, toY(u) - 4);
+    };
+    line(G.descender, '#b8bfd0', [4, 4], 'หาง');
+    line(G.baseline, '#2343d6', [], 'เส้นฐาน', 1.6);
+    line(G.xHeight, '#8a93ad', [6, 4], 'ความสูงตัวไทย / x');
+    line(G.capHeight, '#b8bfd0', [2, 4], 'ตัวพิมพ์ใหญ่');
+    if (FC.isMark(current.role)) {
+      line(G.upperVowelTop, '#e08a00', [2, 4], 'สระบน');
+      line(G.toneTop, '#e08a00', [2, 4], 'วรรณยุกต์');
+      const gx = toX(G.ghostMinX), gw = toX(G.ghostMaxX) - gx, gy = toY(G.xHeight), gh = toY(0) - gy;
+      x.fillStyle = 'rgba(120,128,150,.12)'; roundRect(x, gx, gy, gw, gh, 10); x.fill();
+      x.fillStyle = 'rgba(120,128,150,.4)'; x.font = `${gh * 0.95}px "IBM Plex Sans Thai", sans-serif`;
+      x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText('ก', gx + gw / 2, toY(0) - gh * 0.02); x.textAlign = 'start';
+      if (current.role === 'tone') {
+        const vx = toX(G.ghostCenterX - 120), vy = toY(G.upperVowelTop), vw = toX(G.ghostMaxX) - vx, vh = toY(G.xHeight + 60) - vy;
+        x.setLineDash([4, 3]); x.strokeStyle = '#e08a00'; roundRect(x, vx, vy, vw, vh, 8); x.stroke(); x.setLineDash([]);
+        x.fillStyle = '#e08a00'; x.font = '11px "IBM Plex Sans Thai", sans-serif'; x.textAlign = 'center';
+        x.fillText('สระบน', vx + vw / 2, vy + vh / 2 + 4); x.textAlign = 'start';
+      }
+    }
+    drawShadows(x);
+  }
+  // Faint shadow of what was already written for this letter, so the next try can follow it.
+  function drawShadows(x) {
+    const prev = list(current.cp);
+    prev.forEach((sm, i) => {
+      const last = i === prev.length - 1;
+      x.globalAlpha = last ? 0.22 : 0.08;
+      x.strokeStyle = x.fillStyle = '#111'; x.lineCap = 'round'; x.lineJoin = 'round';
+      for (const st of sm.s) {
+        x.beginPath();
+        x.lineWidth = Math.max(1, st.reduce((a, p) => a + p[2], 0) / st.length * scale);
+        st.forEach((p, j) => j ? x.lineTo(toX(p[0]), toY(p[1])) : x.moveTo(toX(p[0]), toY(p[1])));
+        if (st.length === 1) x.lineTo(toX(st[0][0]) + 0.1, toY(st[0][1]));
+        x.stroke();
+      }
+    });
+    x.globalAlpha = 1;
+  }
+  function roundRect(x, a, b, w, h, r) { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); }
+
+  function drawInk() {
+    const x = ic.getContext('2d');
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.clearRect(0, 0, ic.width, ic.height);
+    for (const s of strokes) drawStroke(x, s, 0);
+  }
+  function drawStroke(x, s, from) {
+    x.strokeStyle = '#111'; x.lineCap = 'round'; x.lineJoin = 'round';
+    if (s.length === 1) {
+      x.beginPath(); x.fillStyle = '#111'; x.arc(toX(s[0][0]), toY(s[0][1]), s[0][2] * scale / 2, 0, Math.PI * 2); x.fill(); return;
+    }
+    for (let i = Math.max(1, from); i < s.length; i++) {
+      x.beginPath(); x.lineWidth = Math.max(1, (s[i][2] + s[i - 1][2]) / 2 * scale);
+      x.moveTo(toX(s[i - 1][0]), toY(s[i - 1][1])); x.lineTo(toX(s[i][0]), toY(s[i][1])); x.stroke();
+    }
+  }
+
+  let active = null;   // {id, stroke}
+  function unitPoint(e) {
+    const r = ic.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const pressure = e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5;
+    const w = settings.pen * (e.pointerType === 'pen' ? 0.55 + 0.9 * pressure : 1);
+    return [+(G.boxMinX + px / scale).toFixed(1), +(G.boxMaxY - py / scale).toFixed(1), +w.toFixed(1)];
+  }
+  ic.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && !settings.finger) return;
+    if (active) return;
+    e.preventDefault();
+    ic.setPointerCapture(e.pointerId);
+    active = { id: e.pointerId, s: [unitPoint(e)] };
+    strokes.push(active.s);
+    drawStroke(ic.getContext('2d'), active.s, 0);
+    updateButtons();
+  });
+  ic.addEventListener('pointermove', e => {
+    if (!active || e.pointerId !== active.id) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    const before = active.s.length;
+    for (const ev of (evs.length ? evs : [e])) {
+      const p = unitPoint(ev), l = active.s[active.s.length - 1];
+      if (Math.hypot(p[0] - l[0], p[1] - l[1]) >= 1.5) active.s.push(p);
+    }
+    drawStroke(ic.getContext('2d'), active.s, before);
+  });
+  const end = e => { if (active && e.pointerId === active.id) { active = null; updateButtons(); } };
+  ic.addEventListener('pointerup', end); ic.addEventListener('pointercancel', end);
+  // Stop iPad Safari from scrolling or zooming while writing.
+  ic.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  ic.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+  $('clear').addEventListener('click', () => { strokes = []; drawInk(); updateButtons(); });
+  $('undo').addEventListener('click', () => { strokes.pop(); drawInk(); updateButtons(); });
+  $('next').addEventListener('click', () => goNext());
+  $('save').addEventListener('click', () => {
+    const s = strokes.filter(st => st.length);
+    if (!s.length) return;
+    (samples[current.cp] = list(current.cp)).push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s });
+    strokes = []; fontStale = true;
+    persistChar(current.cp);
+    if (settings.auto && done(current)) goNext(); else { drawGuides(); drawInk(); renderWrite(); }
+  });
+  function updateButtons() { $('save').disabled = !strokes.length; $('undo').disabled = !strokes.length; $('clear').disabled = !strokes.length; }
+
+  function goNext() {
+    const all = FC.CATALOG, i = all.indexOf(current);
+    const order = all.slice(i + 1).concat(all.slice(0, i));
+    select(order.find(c => !done(c)) || all[(i + 1) % all.length]);
+  }
+  function select(c) {
+    current = c; strokes = [];
+    drawGuides(); drawInk(); renderWrite();
+    if (window.matchMedia('(max-width: 899px)').matches) board.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  const HINTS = {
+    base: 'เขียนให้ตัวอักษรวางบนเส้นฐาน (เส้นทึบสีน้ำเงิน) ตัวหัวกลมเขียนให้สูงถึงเส้นประเส้นแรก เงาจางๆ คือครั้งก่อนที่เขียนไว้ เขียนให้ต่างกันนิดหน่อยตามธรรมชาติ',
+    upperVowel: 'เขียนสระเหนือตัว ก สีเทา ตรงตำแหน่งที่ปกติเขียน',
+    tone: 'เขียนวรรณยุกต์ในตำแหน่งสูง เหนือกรอบสระบน ถ้าคำไหนไม่มีสระบน ฟอนต์จะลดลงมาเอง',
+    lowerVowel: 'เขียนสระใต้ตัว ก สีเทา ตรงตำแหน่งที่ปกติเขียน',
+  };
+
+  // Sample drawn as SVG (thumbnails and grid cells).
+  function svg(sample, h) {
+    const maxX = Math.max(G.boxMaxX, ...sample.flat().map(p => p[0] + 40));
+    const s = h / (G.boxMaxY - G.boxMinY), w = (maxX - G.boxMinX) * s;
+    let paths = '';
+    for (const st of sample) {
+      if (!st.length) continue;
+      const lw = (st.reduce((a, p) => a + p[2], 0) / st.length) * s;
+      const d = st.map((p, i) => (i ? 'L' : 'M') + ((p[0] - G.boxMinX) * s).toFixed(1) + ' ' + ((G.boxMaxY - p[1]) * s).toFixed(1)).join('');
+      paths += st.length === 1
+        ? `<circle cx="${((st[0][0] - G.boxMinX) * s).toFixed(1)}" cy="${((G.boxMaxY - st[0][1]) * s).toFixed(1)}" r="${Math.max(lw / 2, .6).toFixed(1)}" fill="#111"/>`
+        : `<path d="${d}" fill="none" stroke="#111" stroke-width="${Math.max(lw, 1).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    return `<svg viewBox="0 0 ${w.toFixed(1)} ${h}" aria-hidden="true">${paths}</svg>`;
+  }
+
+  function renderWrite() {
+    const n = list(current.cp).length;
+    $('bigchar').textContent = FC.isMark(current.role) ? 'ก' + current.ch : current.ch;
+    $('count').textContent = `เขียนแล้ว ${n}/${settings.perChar}`;
+    $('count').classList.toggle('done', n >= settings.perChar);
+    $('hint').textContent = HINTS[current.role];
+    $('thumbs').innerHTML = list(current.cp).map((sm, i) =>
+      `<div class="thumb">${svg(sm.s, 84)}<button data-del="${i}" aria-label="ลบแบบที่ ${i + 1}">×</button></div>`).join('')
+      || '<span class="hint">ยังไม่มี</span>';
+    updateButtons();
+    renderGroups();
+  }
+  $('thumbs').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    list(current.cp).splice(+b.dataset.del, 1); fontStale = true;
+    persistChar(current.cp); drawGuides(); renderWrite();
+  });
+
+  function renderGroups() {
+    const all = FC.CATALOG, nDone = all.filter(done).length;
+    $('total').textContent = `เขียนครบ ${nDone} จาก ${all.length} ตัว`;
+    $('meter').style.width = (100 * nDone / all.length).toFixed(1) + '%';
+    $('groups').innerHTML = FC.GROUPS.map(([g, title]) => {
+      const cs = all.filter(c => c.group === g);
+      return `<div class="group"><h3>${title}<span>${cs.filter(done).length}/${cs.length}</span></h3><div class="grid">${cs.map(c => {
+        const ls = list(c.cp);
+        return `<button class="cell${done(c) ? ' done' : ''}${c === current ? ' cur' : ''}" data-cp="${c.cp}" aria-label="${c.ch} เขียนแล้ว ${ls.length} ครั้ง">${
+          ls.length ? svg(ls[0].s, 36) : `<span class="c">${label(c)}</span>`}<small>${ls.length}/${settings.perChar}</small></button>`;
+      }).join('')}</div></div>`;
+    }).join('');
+  }
+  $('groups').addEventListener('click', e => {
+    const b = e.target.closest('[data-cp]'); if (b) select(FC.BY_CP.get(+b.dataset.cp));
+  });
+
+  // ---------- Building the font ----------
+  function buildBytes(psName) {
+    const input = {};
+    for (const [cp, ls] of Object.entries(samples)) if (ls.length) input[cp] = ls.map(x => x.s);
+    return FC.buildFont(input, {
+      familyName: settings.familyName || 'ลายมือของฉัน', postScriptName: psName || settings.psName,
+      thickness: settings.thickness, letterSpacing: settings.spacing,
+    });
+  }
+
+  async function rebuildPreview() {
+    const has = Object.values(samples).some(l => l.length);
+    if (!has) { $('pstatus').textContent = 'ยังไม่มีลายมือ ไปที่แท็บ เขียน ก่อน'; return; }
+    $('pstatus').textContent = 'กำลังสร้างฟอนต์…'; $('rebuild').disabled = true;
+    await new Promise(r => setTimeout(r, 30));
+    try {
+      const bytes = buildBytes();
+      const name = 'LaimuePreview' + (++previewN);
+      const face = new FontFace(name, bytes.buffer);
+      await face.load();
+      document.fonts.add(face);
+      previewName = name; fontStale = false;
+      applyPreviewFont();
+      $('pstatus').textContent = `สร้างแล้ว (${(bytes.length / 1024).toFixed(0)} KB)`;
+    } catch (e) {
+      $('pstatus').textContent = 'สร้างฟอนต์ไม่สำเร็จ: ' + e.message;
+    }
+    $('rebuild').disabled = false;
+    renderMissing();
+  }
+  function applyPreviewFont() {
+    $('ptext').style.fontFamily = previewName ? `"${previewName}", "IBM Plex Sans Thai", sans-serif` : '';
+    $('ptext').style.fontSize = $('psize').value + 'px';
+  }
+  function renderMissing() {
+    const seen = new Set(), miss = [];
+    for (const ch of $('ptext').value) {
+      const c = FC.BY_CP.get(ch.codePointAt(0));
+      if (c && !list(c.cp).length && !seen.has(c.cp)) { seen.add(c.cp); miss.push(label(c)); }
+    }
+    $('missing').textContent = miss.length ? 'ตัวที่ยังไม่ได้เขียน (แสดงเป็นฟอนต์ปกติ): ' + miss.join(' ') : '';
+  }
+  $('rebuild').addEventListener('click', rebuildPreview);
+  $('psize').addEventListener('input', applyPreviewFont);
+  $('ptext').addEventListener('input', renderMissing);
+
+  // ---------- Downloads ----------
+  // Outside Claude (own web host) there is no window.claude: save with a plain link.
+  const STANDALONE = !window.claude;
+  const MIME = { ttf: 'font/ttf', zip: 'application/zip', json: 'application/json', mobileconfig: 'application/x-apple-aspen-config' };
+  function plainDownload(filename, data) {
+    const ext = filename.split('.').pop();
+    const blob = data instanceof Blob ? data : new Blob([data], { type: MIME[ext] || 'application/octet-stream' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  async function offer(filename, data) {
+    const st = $('dlstatus');
+    if (STANDALONE) { plainDownload(filename, data); st.textContent = 'ดาวน์โหลดแล้ว: ' + filename; return; }
+    const dl = await window.claude?.use?.('downloads');
+    if (!dl) { st.textContent = 'หน้านี้ดาวน์โหลดไฟล์ไม่ได้ ลองเปิดลิงก์นี้ใน Safari ขณะลงชื่อเข้าใช้ Claude'; return; }
+    try { await dl.save({ filename, data }); st.textContent = 'ดาวน์โหลดแล้ว: ' + filename; }
+    catch (e) { st.textContent = e?.code === 'declined' ? 'ยกเลิกการดาวน์โหลด' : 'ดาวน์โหลดไม่สำเร็จ (' + (e?.code || e?.message || e) + ')'; }
+  }
+  $('dlttf').addEventListener('click', async () => {
+    try { await offer(settings.psName + '.ttf', buildBytes()); } catch (e) { $('dlstatus').textContent = e.message; }
+  });
+  $('dlprofile').addEventListener('click', async () => {
+    try {
+      const font = buildBytes();
+      const profile = FC.makeProfile(font, settings.psName + '.ttf', settings.familyName, 'app.laimue.font.' + settings.psName);
+      // On its own web site Safari can take the profile directly and offer to install it.
+      if (STANDALONE) await offer(settings.psName + '.mobileconfig', profile);
+      else await offer(settings.psName + '-profile.zip', zip([[settings.psName + '.mobileconfig', new TextEncoder().encode(profile)]]));
+    } catch (e) { $('dlstatus').textContent = e.message; }
+  });
+  if (STANDALONE) {
+    $('dlprofile').textContent = 'ติดตั้งฟอนต์ลงเครื่องนี้ (โปรไฟล์)';
+    $('step1').innerHTML = '<b>ติดตั้งด้วยโปรไฟล์:</b> กดปุ่มติดตั้ง แล้วกด อนุญาต จากนั้นไปที่ การตั้งค่า &gt; ทั่วไป &gt; VPN และการจัดการอุปกรณ์ &gt; แตะโปรไฟล์ &gt; ติดตั้ง (ต้องติดตั้งภายใน 8 นาที)';
+  }
+
+  // ---------- Backup / restore ----------
+  $('backup').addEventListener('click', () => {
+    const name = 'ลายมือ-' + new Date().toLocaleDateString('sv-SE') + '.json';
+    offer(name, JSON.stringify({ app: 'laimue', version: 1, settings, samples }));
+  });
+  $('restore').addEventListener('change', async () => {
+    const f = $('restore').files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.app !== 'laimue' || typeof d.samples !== 'object') throw new Error('ไม่ใช่ไฟล์สำรองของฟ้อนลายมือ');
+      let n = 0;
+      for (const [cp, ls] of Object.entries(d.samples)) {
+        if (!Array.isArray(ls) || !FC.BY_CP.has(+cp)) continue;
+        samples[cp] = ls.filter(x => x && Array.isArray(x.s)); n += samples[cp].length; cloudWrite('c' + cp, samples[cp]);
+      }
+      if (d.settings) { const keep = settings.psName; settings = Object.assign(defaults(), d.settings); settings.psName = d.settings.psName || keep; persistSettings(); }
+      saveLocal(); fontStale = true; applyBoardSize(); renderAll();
+      $('dlstatus').textContent = `นำเข้าแล้ว ${n} แบบ`;
+    } catch (e) { $('dlstatus').textContent = 'นำเข้าไม่สำเร็จ: ' + e.message; }
+    $('restore').value = '';
+  });
+
+  // Minimal ZIP (stored, no compression).
+  function zip(files) {
+    const crcT = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+    const crc = d => { let c = 0xFFFFFFFF; for (const b of d) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const parts = [], central = []; let off = 0;
+    const le = (n, b) => Array.from({ length: b }, (_, i) => (n >>> (8 * i)) & 255);
+    for (const [name, data] of files) {
+      const nm = new TextEncoder().encode(name), c = crc(data);
+      const local = [...le(0x04034b50, 4), ...le(20, 2), ...le(0x0800, 2), ...le(0, 2), ...le(0, 2), ...le(0x21, 2), ...le(c, 4), ...le(data.length, 4), ...le(data.length, 4), ...le(nm.length, 2), ...le(0, 2), ...nm];
+      central.push([...le(0x02014b50, 4), ...le(20, 2), ...le(20, 2), ...le(0x0800, 2), ...le(0, 2), ...le(0, 2), ...le(0x21, 2), ...le(c, 4), ...le(data.length, 4), ...le(data.length, 4), ...le(nm.length, 2), ...le(0, 2), ...le(0, 2), ...le(0, 2), ...le(0, 2), ...le(0, 4), ...le(off, 4), ...nm]);
+      parts.push(new Uint8Array(local), data); off += local.length + data.length;
+    }
+    const cd = new Uint8Array(central.flat());
+    const eocd = new Uint8Array([...le(0x06054b50, 4), ...le(0, 2), ...le(0, 2), ...le(files.length, 2), ...le(files.length, 2), ...le(cd.length, 4), ...le(off, 4), ...le(0, 2)]);
+    return new Blob([...parts, cd, eocd]);
+  }
+
+  // ---------- Settings form ----------
+  function renderForm() {
+    $('fname').value = settings.familyName;
+    $('perchar').value = String(settings.perChar);
+    $('thick').value = settings.thickness; $('thickv').textContent = (+settings.thickness).toFixed(1) + ' เท่า';
+    $('space').value = settings.spacing; $('spacev').textContent = settings.spacing;
+    $('pen').value = settings.pen; $('penv').textContent = settings.pen;
+    $('finger').checked = settings.finger; $('auto').checked = settings.auto;
+    const n = Object.values(samples).reduce((a, l) => a + l.length, 0);
+    $('storeinfo').textContent = `เขียนไว้ทั้งหมด ${n} แบบ ` + (cloud === 'on' ? 'บันทึกไว้ในบัญชี Claude ของคุณ เปิดหน้านี้จากเครื่องไหนก็ได้' : 'บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างข้อมูล Safari หรือไม่ได้เปิดนานๆ ลายมืออาจหายได้ ควรกด สำรองลายมือ เก็บไว้');
+  }
+  const bind = (id, key, conv, font) => $(id).addEventListener('input', () => {
+    settings[key] = conv($(id)); if (font) fontStale = true;
+    persistSettings(); renderForm(); renderWrite();
+  });
+  bind('fname', 'familyName', e => e.value, true);
+  bind('perchar', 'perChar', e => +e.value);
+  bind('thick', 'thickness', e => +e.value, true);
+  bind('space', 'spacing', e => +e.value, true);
+  bind('pen', 'pen', e => +e.value);
+  bind('finger', 'finger', e => e.checked);
+  bind('auto', 'auto', e => e.checked);
+  $('perchar').addEventListener('change', () => { settings.perChar = +$('perchar').value; persistSettings(); renderWrite(); });
+  $('erase').addEventListener('click', () => { $('eraseask').hidden = false; });
+  $('erase-no').addEventListener('click', () => { $('eraseask').hidden = true; });
+  $('erase-yes').addEventListener('click', () => {
+    const cps = Object.keys(samples); samples = {}; fontStale = true;
+    saveLocal(); for (const cp of cps) cloudWrite('c' + cp, []);
+    $('eraseask').hidden = true; renderAll();
+  });
+
+  function renderAll() { renderForm(); drawGuides(); drawInk(); renderWrite(); renderMissing(); }
+
+  // ---------- Start ----------
+  loadLocal();
+  current = FC.CATALOG.find(c => !done(c)) || FC.CATALOG[0];
+  setSync(window.claude ? 'กำลังเชื่อมบัญชี…' : 'เก็บไว้ในเครื่องนี้');
+  applyBoardSize(); renderAll();
+  if (document.fonts?.ready) document.fonts.ready.then(drawGuides);
+  connectCloud();
+}
+</script>
+</body>
+</html>
