@@ -1,0 +1,17 @@
+{
+  "name": "laimue-font",
+  "main": "server/src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Preview addresses would share the live data under another host name, so they stay off.
+  "preview_urls": false,
+  // Every request goes through the Worker first, so files in public/app are only served to approved devices.
+  "assets": { "directory": "./server/public", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "VAULT", "class_name": "Vault" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Vault"] }],
+  "vars": {
+    // SHA-256 of the one-time code that lets the owner register their passkey.
+    // The code itself is never stored here. Put a new hash here to allow one new registration.
+    "ADMIN_SETUP_HASH": "bab9f84602cdc388d997633430ad37f52d9d335c5f8e092ea5bb14f2b1a37b13"
+  }
+}

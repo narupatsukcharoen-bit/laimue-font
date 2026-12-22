@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<title>แอดมิน ฟ้อนลายมือ</title>
+</head>
+<body>
+<main class="gate admin">
+  <div class="bar"><h1>แอดมิน</h1><span class="grow"></span><button id="refresh" class="ghost" hidden>โหลดใหม่</button><button id="logout" class="ghost" hidden>ออก</button></div>
+  <p id="msg" class="err" role="alert"></p>
+
+  <section id="s-setup" hidden>
+    <h2>ตั้งเครื่องของเจ้าของ</h2>
+    <p>ทำครั้งเดียว ใส่รหัสตั้งค่าที่ได้จากแชต แล้วสแกนหน้าหรือนิ้ว หลังจากนี้รหัสนี้ใช้ซ้ำไม่ได้</p>
+    <form id="setup" class="stack">
+      <div><label class="fieldlabel" for="code">รหัสตั้งค่า</label><input id="code" class="keyfield" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
+      <button class="primary">ตั้งเครื่องนี้เป็นของเจ้าของ</button>
+    </form>
+  </section>
+
+  <section id="s-login" hidden>
+    <h2>เข้าได้เฉพาะเจ้าของ</h2>
+    <button id="login" class="primary">เข้าด้วยการสแกนหน้าหรือนิ้ว</button>
+  </section>
+
+  <section id="s-main" hidden>
+    <h2>สร้างคีย์ให้คนใหม่</h2>
+    <form id="maker" class="keymaker">
+      <input id="label" maxlength="80" aria-label="ชื่อคนที่จะให้คีย์" placeholder="ชื่อคนที่จะให้คีย์">
+      <button class="primary">สร้างคีย์</button>
+    </form>
+    <div id="made" class="note" hidden></div>
+
+    <nav id="filters" class="filters" aria-label="กลุ่ม"></nav>
+    <div id="people"></div>
+
+    <fieldset>
+      <legend>คนที่เข้ามาเอาอะไรออกไปได้</legend>
+      <label><input type="radio" name="output" value="image"> รูปกับ PDF เท่านั้น (ไม่มีไฟล์ฟอนต์ให้ส่งต่อ)</label>
+      <label><input type="radio" name="output" value="file"> ไฟล์ฟอนต์ด้วย คนละ 1 ไฟล์ (มีชื่อเจ้าของในไฟล์ แต่ห้ามส่งต่อไม่ได้)</label>
+    </fieldset>
+    <fieldset>
+      <legend>ล็อก IP</legend>
+      <label><input id="iplock" type="checkbox"> ให้เข้าได้จาก IP แรกที่ใช้เท่านั้น</label>
+      <p class="hint">คีย์ล็อกกับเครื่องอยู่แล้ว ถ้าเปิดอันนี้ด้วย คนที่สลับ Wi-Fi กับเน็ตมือถือจะเข้าไม่ได้</p>
+    </fieldset>
+  </section>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>
